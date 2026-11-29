@@ -19,6 +19,7 @@ const (
 	ERROR_OBJ        = "ERROR"
 	FUNCTION_OBJ     = "FUNCTION"
 	STRING_OBJ       = "STRING"
+	BUILTIN_OBJ      = "BUILTIN"
 )
 
 // Object is every value the evaluator can produce.
@@ -99,3 +100,14 @@ func (f *Function) Inspect() string {
 
 	return out.String()
 }
+
+// BuiltinFunction is a Go function exposed to Monkey code.
+type BuiltinFunction func(args ...Object) Object
+
+// Builtin wraps a BuiltinFunction as an Object.
+type Builtin struct {
+	Fn BuiltinFunction
+}
+
+func (b *Builtin) Type() ObjectType { return BUILTIN_OBJ }
+func (b *Builtin) Inspect() string  { return "builtin function" }
