@@ -4,7 +4,10 @@ A small interpreter for the Banana programming language, written in Go.
 
 ## Status
 
-Early work in progress. The lexer is done. The REPL currently prints tokens; parsing and evaluation are not implemented yet.
+Chapter 2 of *Writing an Interpreter in Go* is complete. The lexer and the Pratt parser
+handle `let`, `return`, identifiers, integers, booleans, prefix/infix expressions,
+`if`/`else`, function literals and calls. The REPL parses a line and prints the AST;
+evaluation is next (chapter 3).
 
 ## Run
 
@@ -16,9 +19,11 @@ Then type at the `>> ` prompt:
 
 ```
 >> let add = fn(x, y) { x + y; };
-{Type:LET Literal:let}
-{Type:IDENT Literal:add}
-...
+let add = fn(x, y) (x + y);
+>> add(5, 10);
+add(5, 10)
+>> 1 + 2 * 3;
+(1 + (2 * 3))
 ```
 
 ## Syntax
