@@ -5,16 +5,19 @@ import (
 	"fmt"
 	"io"
 
+	"banana/evaluator"
 	"banana/lexer"
+	"banana/object"
 	"banana/parser"
 )
 
 const PROMPT = ">> "
 
-// Start reads lines, parses them and prints the resulting AST.
-// Evaluation arrives in chapter 3.
+// Start reads lines, parses and evaluates them, and prints the resulting value.
+// One environment is shared across lines, so bindings survive.
 func Start(in io.Reader, out io.Writer) {
 	scanner := bufio.NewScanner(in)
+	env := object.NewEnvironment()
 
 	for {
 		fmt.Fprint(out, PROMPT)
@@ -33,8 +36,11 @@ func Start(in io.Reader, out io.Writer) {
 			continue
 		}
 
-		io.WriteString(out, program.String())
-		io.WriteString(out, "\n")
+		evaluated := evaluator.Eval(program, env)
+		if evaluated != nil {
+			io.WriteString(out, evaluated.Inspect())
+			io.WriteString(out, "\n")
+		}
 	}
 }
 

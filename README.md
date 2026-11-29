@@ -4,10 +4,10 @@ A small interpreter for the Banana programming language, written in Go.
 
 ## Status
 
-Chapter 2 of *Writing an Interpreter in Go* is complete. The lexer and the Pratt parser
-handle `let`, `return`, identifiers, integers, booleans, prefix/infix expressions,
-`if`/`else`, function literals and calls. The REPL parses a line and prints the AST;
-evaluation is next (chapter 3).
+Chapters 1–3 of *Writing an Interpreter in Go* are complete. The lexer, Pratt parser and
+tree-walking evaluator handle `let`, `return`, identifiers, integers, booleans,
+prefix/infix expressions, `if`/`else`, errors, function literals, calls and closures.
+The REPL evaluates a line and prints the value.
 
 ## Run
 
@@ -19,11 +19,16 @@ Then type at the `>> ` prompt:
 
 ```
 >> let add = fn(x, y) { x + y; };
-let add = fn(x, y) (x + y);
 >> add(5, 10);
-add(5, 10)
+15
 >> 1 + 2 * 3;
-(1 + (2 * 3))
+7
+>> let newAdder = fn(x) { fn(y) { x + y; }; };
+>> let addTwo = newAdder(2);
+>> addTwo(3);
+5
+>> 5 + true;
+ERROR: type mismatch: INTEGER + BOOLEAN
 ```
 
 ## Syntax
@@ -55,5 +60,6 @@ go test ./...
 
 ## Notes
 
-`doc/` has one note per chapter-2 commit, in order — goal, code walkthrough with snippets,
-tests, gotchas and checkpoint questions. Start at [doc/README.md](doc/README.md).
+`doc/` has one note per chapter-2 and chapter-3 commit, in order — goal, code walkthrough
+with snippets, tests, gotchas and checkpoint questions. Start at
+[doc/README.md](doc/README.md).
