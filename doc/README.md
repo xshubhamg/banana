@@ -34,9 +34,23 @@ the book and rebuild the feature from scratch (INDEX rule).
 | [09-functions-closures.md](09-functions-closures.md) | `644cd29` | §3.9–3.11, pp. 136–151 | bindings, calls, closures |
 | [10-repl-eval.md](10-repl-eval.md) | `6183526` | REPL wiring | evaluate lines, keep env |
 
-Current status: chapters 1–3 done; `go test ./...` and `go vet ./...` pass; the REPL evaluates.
-Next milestone: **chapter 4 — Extending the Interpreter** (pp. 152–205): strings, built-in
-functions, arrays, hashes. Its first note will be `11-strings-builtins.md`.
+## Chapter 4 — Extending the Interpreter
+
+| Note | Commit | Book | Topic |
+|---|---|---|---|
+| [11-strings.md](11-strings.md) | `95fea6e` | §4.1–4.2, pp. 152–159 | string literals, concatenation |
+| [12-builtins.md](12-builtins.md) | `0d6be55` | §4.3, pp. 160–164 | builtin objects, `len` |
+| [13-arrays.md](13-arrays.md) | `8686c4a` | §4.4, pp. 164–180 | arrays, index operator, array builtins |
+| [14-hashes.md](14-hashes.md) | `9ee16c2` | §4.5, pp. 181–197 | hash literals, `HashKey`, `Hashable` |
+| [15-finale-puts.md](15-finale-puts.md) | `c7c90fc` | §4.6, pp. 198–199 | `puts`, finished language |
+| [16-scripts-examples.md](16-scripts-examples.md) | `c991d6d` | INDEX DoD | file mode, six example programs |
+
+Current status: **the book is complete.** All four chapters are implemented and tested;
+`go test ./...` and `go vet ./...` pass; the REPL evaluates and six example programs run via
+`go run . examples/<name>.banana`.
+
+Next milestone is no longer in this repo: move to **`systems/voiddb`**,
+*Build Your Own Database From Scratch*, chapter 2.4 (B-tree) onward.
 
 ## Chapter 1 recap — Lexing (commits `979976e`–`3daa3be`)
 
