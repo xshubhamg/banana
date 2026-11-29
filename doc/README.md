@@ -3,7 +3,7 @@
 Study notes for `~/dev/systems/banana`, written while following
 *Writing an Interpreter in Go* (Thorsten Ball, 2017).
 
-One file per chapter-2 commit, in order. Each note covers:
+One file per chapter commit, in order. Each note covers:
 
 1. the goal of the commit,
 2. the idea from the book,
@@ -24,8 +24,19 @@ the book and rebuild the feature from scratch (INDEX rule).
 | [04-if-functions-calls.md](04-if-functions-calls.md) | `f9c6c90` | §2.8, pp. 77–100 | `if/else`, `fn`, calls |
 | [05-repl.md](05-repl.md) | `35d5ccb` | §2.9, pp. 100–102 | read-parse-print loop, errors |
 
-Current status: `go test ./...` and `go vet ./...` pass; the REPL parses and prints the AST.
-Next milestone: **chapter 3 — Evaluation** (pp. 103–151); its note will be `06-evaluator.md`.
+## Chapter 3 — Evaluation
+
+| Note | Commit | Book | Topic |
+|---|---|---|---|
+| [06-objects-environment.md](06-objects-environment.md) | `45dbe8e` | §3.1–3.4, pp. 103–110 | object system, environment |
+| [07-evaluator-core.md](07-evaluator-core.md) | `49746d5` | §3.5, pp. 110–125 | literals, prefix/infix operators |
+| [08-conditionals-errors.md](08-conditionals-errors.md) | `499deb1` | §3.6–3.8, pp. 125–136 | `if`, `return`, error objects |
+| [09-functions-closures.md](09-functions-closures.md) | `644cd29` | §3.9–3.11, pp. 136–151 | bindings, calls, closures |
+| [10-repl-eval.md](10-repl-eval.md) | `6183526` | REPL wiring | evaluate lines, keep env |
+
+Current status: chapters 1–3 done; `go test ./...` and `go vet ./...` pass; the REPL evaluates.
+Next milestone: **chapter 4 — Extending the Interpreter** (pp. 152–205): strings, built-in
+functions, arrays, hashes. Its first note will be `11-strings-builtins.md`.
 
 ## Chapter 1 recap — Lexing (commits `979976e`–`3daa3be`)
 
