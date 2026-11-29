@@ -52,3 +52,8 @@ Supported tokens: integers, identifiers, `let`, `fn`, `if`, `else`, `return`, `t
 ```sh
 go test ./...
 ```
+
+## Notes
+
+`doc/` has one note per chapter-2 commit, in order — goal, code walkthrough with snippets,
+tests, gotchas and checkpoint questions. Start at [doc/README.md](doc/README.md).
