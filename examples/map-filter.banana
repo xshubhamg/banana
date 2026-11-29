@@ -1,0 +1,32 @@
+let map = fn(arr, f) {
+  let iter = fn(arr, accumulated) {
+    if (len(arr) == 0) {
+      accumulated
+    } else {
+      iter(rest(arr), push(accumulated, f(first(arr))))
+    }
+  };
+  iter(arr, [])
+};
+
+let filter = fn(arr, pred) {
+  let iter = fn(arr, accumulated) {
+    if (len(arr) == 0) {
+      accumulated
+    } else {
+      if (pred(first(arr))) {
+        iter(rest(arr), push(accumulated, first(arr)))
+      } else {
+        iter(rest(arr), accumulated)
+      }
+    }
+  };
+  iter(arr, [])
+};
+
+let nums = [1, 2, 3, 4, 5, 6];
+let double = fn(x) { x * 2 };
+let isEven = fn(x) { x / 2 * 2 == x };
+
+puts("doubled:", map(nums, double));
+puts("evens:", filter(nums, isEven));

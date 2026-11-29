@@ -1,0 +1,14 @@
+let greeting = "Hello" + ", " + "Banana!";
+
+let repeat = fn(text, times) {
+  if (times == 0) {
+    ""
+  } else {
+    text + repeat(text, times - 1)
+  }
+};
+
+puts(greeting);
+puts("length:", len(greeting));
+puts("again:", repeat("ha", 3));
+puts("first letter list:", first(["h", "e", "l", "l", "o"]));

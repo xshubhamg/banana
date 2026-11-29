@@ -1,0 +1,16 @@
+let newAdder = fn(x) {
+  fn(y) { x + y }
+};
+
+let addTwo = newAdder(2);
+let addTen = newAdder(10);
+
+puts("addTwo(3) =", addTwo(3));
+puts("addTen(3) =", addTen(3));
+
+let makeGreeter = fn(greeting) {
+  fn(name) { greeting + " " + name + "!" }
+};
+
+let hello = makeGreeter("Hello");
+puts(hello("Banana"));

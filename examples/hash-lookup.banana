@@ -1,0 +1,12 @@
+let people = [
+  {"name": "Alice", "age": 24, "city": "Pune"},
+  {"name": "Anna", "age": 28, "city": "Berlin"}
+];
+
+let getName = fn(person) { person["name"] };
+let getAge = fn(person) { person["age"] };
+
+puts(getName(people[0]), "is", getAge(people[0]));
+puts(getName(people[1]), "is", getAge(people[1]));
+puts("combined age:", getAge(people[0]) + getAge(people[1]));
+puts("first city:", people[0]["city"]);

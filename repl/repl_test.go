@@ -2,6 +2,8 @@ package repl
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -50,5 +52,21 @@ func TestStartPrintsRuntimeErrors(t *testing.T) {
 	want := "ERROR: type mismatch: INTEGER + BOOLEAN"
 	if !strings.Contains(out.String(), want) {
 		t.Errorf("expected %q, got=%q", want, out.String())
+	}
+}
+
+func TestRunFileEvaluatesWholeProgram(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "program.banana")
+	code := "let add = fn(x, y) {\n  x + y;\n};\nadd(2, 3);\n"
+
+	if err := os.WriteFile(path, []byte(code), 0o644); err != nil {
+		t.Fatalf("could not write test file: %s", err)
+	}
+
+	out := &bytes.Buffer{}
+	RunFile(path, out)
+
+	if out.String() != "5\n" {
+		t.Errorf("wrong output. got=%q", out.String())
 	}
 }

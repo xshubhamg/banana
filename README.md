@@ -39,6 +39,16 @@ null
 ERROR: type mismatch: INTEGER + BOOLEAN
 ```
 
+## Scripts
+
+You can run a file as one program (multi-line functions work):
+
+```sh
+go run . examples/fib.banana
+```
+
+See [examples/README.md](examples/README.md) for the six example programs.
+
 ## Syntax
 
 ```js
