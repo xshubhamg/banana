@@ -4,10 +4,10 @@ A small interpreter for the Banana programming language, written in Go.
 
 ## Status
 
-Chapters 1–3 of *Writing an Interpreter in Go* are complete. The lexer, Pratt parser and
-tree-walking evaluator handle `let`, `return`, identifiers, integers, booleans,
-prefix/infix expressions, `if`/`else`, errors, function literals, calls and closures.
-The REPL evaluates a line and prints the value.
+Chapters 1–4 of *Writing an Interpreter in Go* are complete. The interpreter supports
+`let`, `return`, identifiers, integers, booleans, strings, arrays, hashes, prefix/infix
+expressions, `if`/`else`, errors, functions, calls and closures, plus the builtins
+`len`, `first`, `last`, `rest`, `push` and `puts`.
 
 ## Run
 
@@ -21,12 +21,20 @@ Then type at the `>> ` prompt:
 >> let add = fn(x, y) { x + y; };
 >> add(5, 10);
 15
->> 1 + 2 * 3;
-7
->> let newAdder = fn(x) { fn(y) { x + y; }; };
->> let addTwo = newAdder(2);
->> addTwo(3);
-5
+>> "Hello" + " " + "World!";
+Hello World!
+>> let a = [1, 2, 3];
+>> push(a, 4);
+[1, 2, 3, 4]
+>> let person = {"name": "Alice", "age": 24};
+>> person["name"];
+Alice
+>> len("banana");
+6
+>> puts("Hello", "world");
+Hello
+world
+null
 >> 5 + true;
 ERROR: type mismatch: INTEGER + BOOLEAN
 ```
@@ -50,7 +58,8 @@ if (result > 10) {
 }
 ```
 
-Supported tokens: integers, identifiers, `let`, `fn`, `if`, `else`, `return`, `true`, `false`, `+ - * / !`, `= == != < >`, and `, ; ( ) { }`.
+Supported tokens: integers, strings, identifiers, `let`, `fn`, `if`, `else`, `return`,
+`true`, `false`, `+ - * / !`, `= == != < >`, and `, ; : ( ) [ ] { }`.
 
 ## Tests
 
