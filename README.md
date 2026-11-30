@@ -79,6 +79,6 @@ go test ./...
 
 ## Notes
 
-`doc/` has one note per chapter-2 and chapter-3 commit, in order — goal, code walkthrough
+`doc/` has one note per commit for all four chapters, in order — goal, code walkthrough
 with snippets, tests, gotchas and checkpoint questions. Start at
 [doc/README.md](doc/README.md).

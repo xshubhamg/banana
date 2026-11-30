@@ -2,6 +2,7 @@ package parser
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"banana/ast"
@@ -182,6 +183,25 @@ func TestIntegerLiteralExpression(t *testing.T) {
 	if literal.TokenLiteral() != "5" {
 		t.Errorf("literal.TokenLiteral not %s. got=%s", "5",
 			literal.TokenLiteral())
+	}
+}
+
+func TestIntegerLiteralLeadingZeroIsDecimal(t *testing.T) {
+	input := "010;"
+
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+
+	stmt := program.Statements[0].(*ast.ExpressionStatement)
+	literal, ok := stmt.Expression.(*ast.IntegerLiteral)
+	if !ok {
+		t.Fatalf("exp not *ast.IntegerLiteral. got=%T", stmt.Expression)
+	}
+
+	if literal.Value != 10 {
+		t.Errorf("literal.Value not %d. got=%d", 10, literal.Value)
 	}
 }
 
@@ -714,6 +734,23 @@ func TestFunctionParameterParsing(t *testing.T) {
 
 		for i, ident := range tt.expectedParams {
 			testLiteralExpression(t, function.Parameters[i], ident)
+		}
+	}
+}
+
+func TestFunctionParameterMustBeIdentifier(t *testing.T) {
+	for _, input := range []string{"fn(1) {};", "fn(x, 1) {};"} {
+		l := lexer.New(input)
+		p := New(l)
+		p.ParseProgram()
+
+		if len(p.Errors()) == 0 {
+			t.Errorf("%q: expected a parameter name error", input)
+			continue
+		}
+
+		if !strings.Contains(p.Errors()[0], "expected parameter name") {
+			t.Errorf("%q: wrong error. got=%q", input, p.Errors()[0])
 		}
 	}
 }

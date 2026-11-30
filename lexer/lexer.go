@@ -58,8 +58,13 @@ func (l *Lexer) NextToken() token.Token {
 	case '*':
 		tok = newToken(token.ASTERISK, l.ch)
 	case '"':
-		tok.Type = token.STRING
-		tok.Literal = l.readString()
+		var closed bool
+		tok.Literal, closed = l.readString()
+		if closed {
+			tok.Type = token.STRING
+		} else {
+			tok.Type = token.ILLEGAL
+		}
 	case '<':
 		tok = newToken(token.LT, l.ch)
 	case '>':
@@ -86,7 +91,7 @@ func (l *Lexer) NextToken() token.Token {
 
 func (l *Lexer) readIdentifier() string {
 	position := l.position
-	for isLetter(l.ch) {
+	for isIdentChar(l.ch) {
 		l.readChar()
 	}
 	return l.input[position:l.position]
@@ -110,15 +115,17 @@ func (l *Lexer) readNumber() string {
 	return l.input[position:l.position]
 }
 
-func (l *Lexer) readString() string {
+func (l *Lexer) readString() (string, bool) {
 	position := l.position + 1
 	for {
 		l.readChar()
-		if l.ch == '"' || l.ch == 0 {
-			break
+		if l.ch == '"' {
+			return l.input[position:l.position], true
+		}
+		if l.ch == 0 {
+			return l.input[position:l.position], false
 		}
 	}
-	return l.input[position:l.position]
 }
 
 func (l *Lexer) skipWhitespace() {
@@ -153,4 +160,8 @@ func isLetter(ch byte) bool {
 
 func isDigit(ch byte) bool {
 	return '0' <= ch && ch <= '9'
+}
+
+func isIdentChar(ch byte) bool {
+	return isLetter(ch) || isDigit(ch)
 }

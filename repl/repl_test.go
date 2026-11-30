@@ -64,9 +64,62 @@ func TestRunFileEvaluatesWholeProgram(t *testing.T) {
 	}
 
 	out := &bytes.Buffer{}
-	RunFile(path, out)
+	if err := RunFile(path, out); err != nil {
+		t.Fatalf("RunFile returned an error: %s", err)
+	}
 
 	if out.String() != "5\n" {
 		t.Errorf("wrong output. got=%q", out.String())
+	}
+}
+
+func TestRunFileCapturesPuts(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "program.banana")
+	if err := os.WriteFile(path, []byte(`puts("hi");`), 0o644); err != nil {
+		t.Fatalf("could not write test file: %s", err)
+	}
+
+	out := &bytes.Buffer{}
+	if err := RunFile(path, out); err != nil {
+		t.Fatalf("RunFile returned an error: %s", err)
+	}
+
+	if out.String() != "hi\n" {
+		t.Errorf("wrong output. got=%q", out.String())
+	}
+}
+
+func TestRunFileReturnsErrorOnMissingFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "missing.banana")
+
+	if err := RunFile(path, &bytes.Buffer{}); err == nil {
+		t.Error("expected an error for a missing file")
+	}
+}
+
+func TestRunFileReturnsErrorOnBadProgram(t *testing.T) {
+	for _, code := range []string{"let = 5;", "5 + true;"} {
+		path := filepath.Join(t.TempDir(), "program.banana")
+		if err := os.WriteFile(path, []byte(code), 0o644); err != nil {
+			t.Fatalf("could not write test file: %s", err)
+		}
+
+		if err := RunFile(path, &bytes.Buffer{}); err == nil {
+			t.Errorf("%q: expected an error", code)
+		}
+	}
+}
+
+func TestStartHandlesLongLine(t *testing.T) {
+	long := strings.Repeat("x", 70000)
+	in := strings.NewReader(`"` + long + `";` + "\n42;\n")
+	out := &bytes.Buffer{}
+
+	Start(in, out)
+
+	want := ">> " + long + "\n>> 42\n>> "
+	if out.String() != want {
+		t.Errorf("long line was not evaluated. got %d bytes, want %d",
+			len(out.String()), len(want))
 	}
 }

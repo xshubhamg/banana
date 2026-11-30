@@ -2,6 +2,7 @@ package evaluator
 
 import (
 	"fmt"
+	"sort"
 
 	"banana/ast"
 	"banana/object"
@@ -13,6 +14,11 @@ var (
 	TRUE  = &object.Boolean{Value: true}
 	FALSE = &object.Boolean{Value: false}
 )
+
+// callDepth stops runaway recursion. The interpreter is single-threaded.
+var callDepth int
+
+const maxCallDepth = 10000
 
 // Eval walks the AST and produces a runtime value.
 func Eval(node ast.Node, env *object.Environment) object.Object {
@@ -211,11 +217,15 @@ func evalInfixExpression(
 		return evalStringInfixExpression(operator, left, right)
 	}
 
-	if operator == "==" {
-		return nativeBoolToBooleanObject(left == right)
-	}
+	if operator == "==" || operator == "!=" {
+		switch left.Type() {
+		case object.ARRAY_OBJ, object.HASH_OBJ:
+			return newError("cannot compare %s values", left.Type())
+		}
 
-	if operator == "!=" {
+		if operator == "==" {
+			return nativeBoolToBooleanObject(left == right)
+		}
 		return nativeBoolToBooleanObject(left != right)
 	}
 
@@ -232,14 +242,20 @@ func evalStringInfixExpression(
 	operator string,
 	left, right object.Object,
 ) object.Object {
-	if operator != "+" {
+	leftVal := left.(*object.String).Value
+	rightVal := right.(*object.String).Value
+
+	switch operator {
+	case "==":
+		return nativeBoolToBooleanObject(leftVal == rightVal)
+	case "!=":
+		return nativeBoolToBooleanObject(leftVal != rightVal)
+	case "+":
+		return &object.String{Value: leftVal + rightVal}
+	default:
 		return newError("unknown operator: %s %s %s",
 			left.Type(), operator, right.Type())
 	}
-
-	leftVal := left.(*object.String).Value
-	rightVal := right.(*object.String).Value
-	return &object.String{Value: leftVal + rightVal}
 }
 
 func evalIntegerInfixExpression(operator string,
@@ -256,6 +272,9 @@ func evalIntegerInfixExpression(operator string,
 	case "*":
 		return &object.Integer{Value: leftVal * rightVal}
 	case "/":
+		if rightVal == 0 {
+			return newError("division by zero")
+		}
 		return &object.Integer{Value: leftVal / rightVal}
 	case "<":
 		return nativeBoolToBooleanObject(leftVal < rightVal)
@@ -288,7 +307,16 @@ func evalHashLiteral(
 ) object.Object {
 	pairs := make(map[object.HashKey]object.HashPair)
 
-	for keyNode, valueNode := range node.Pairs {
+	keys := make([]ast.Expression, 0, len(node.Pairs))
+	for keyNode := range node.Pairs {
+		keys = append(keys, keyNode)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		return keys[i].String() < keys[j].String()
+	})
+
+	for _, keyNode := range keys {
+		valueNode := node.Pairs[keyNode]
 		key := Eval(keyNode, env)
 		if isError(key) {
 			return key
@@ -394,8 +422,19 @@ func evalExpressions(
 func applyFunction(fn object.Object, args []object.Object) object.Object {
 	switch fn := fn.(type) {
 	case *object.Function:
+		if len(args) != len(fn.Parameters) {
+			return newError("wrong number of arguments. got=%d, want=%d",
+				len(args), len(fn.Parameters))
+		}
+		if callDepth >= maxCallDepth {
+			return newError("maximum recursion depth exceeded")
+		}
+
+		callDepth++
 		extendedEnv := extendFunctionEnv(fn, args)
 		evaluated := Eval(fn.Body, extendedEnv)
+		callDepth--
+
 		return unwrapReturnValue(evaluated)
 
 	case *object.Builtin:

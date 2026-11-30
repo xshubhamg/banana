@@ -139,3 +139,42 @@ func TestNextToken(t *testing.T) {
 
 	}
 }
+
+func TestIdentifierWithDigits(t *testing.T) {
+	tests := []struct {
+		expectedType    token.TokenType
+		expectedLiteral string
+	}{
+		{token.IDENT, "foo1"},
+		{token.IDENT, "bar_2"},
+		{token.EOF, ""},
+	}
+
+	l := New("foo1 bar_2")
+
+	for i, tt := range tests {
+		tok := l.NextToken()
+
+		if tok.Type != tt.expectedType {
+			t.Fatalf("tests[%d] - tokentype wrong. expected=%q, got=%q", i,
+				tt.expectedType, tok.Type)
+		}
+
+		if tok.Literal != tt.expectedLiteral {
+			t.Fatalf("tests[%d] - literal wrong. expected=%q, got=%q",
+				i, tt.expectedLiteral, tok.Literal)
+		}
+	}
+}
+
+func TestUnterminatedStringIsIllegal(t *testing.T) {
+	tok := New(`"abc`).NextToken()
+
+	if tok.Type != token.ILLEGAL {
+		t.Errorf("unterminated string should be ILLEGAL. got=%q", tok.Type)
+	}
+
+	if tok.Literal != "abc" {
+		t.Errorf("wrong literal. got=%q", tok.Literal)
+	}
+}

@@ -1,6 +1,7 @@
 package evaluator
 
 import (
+	"bytes"
 	"testing"
 
 	"banana/lexer"
@@ -37,6 +38,7 @@ func TestEvalIntegerExpression(t *testing.T) {
 		{"3 * 3 * 3 + 10", 37},
 		{"3 * (3 * 3) + 10", 37},
 		{"(5 + 10 * 2 + 15 / 3) * 2 + -10", 50},
+		{"010", 10},
 	}
 
 	for _, tt := range tests {
@@ -93,6 +95,22 @@ func TestStringConcatenation(t *testing.T) {
 
 	if str.Value != "Hello World!" {
 		t.Errorf("String has wrong value. got=%q", str.Value)
+	}
+}
+
+func TestStringEquality(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected bool
+	}{
+		{`"a" == "a"`, true},
+		{`"a" == "b"`, false},
+		{`"a" != "b"`, true},
+		{`"a" != "a"`, false},
+	}
+
+	for _, tt := range tests {
+		testBooleanObject(t, testEval(tt.input), tt.expected)
 	}
 }
 
@@ -189,6 +207,30 @@ func TestErrorHandling(t *testing.T) {
 		{
 			`{"name": "Monkey"}[fn(x) { x }];`,
 			"unusable as hash key: FUNCTION",
+		},
+		{
+			`1 / 0;`,
+			"division by zero",
+		},
+		{
+			`let f = fn(x, y) { x + y; }; f(1);`,
+			"wrong number of arguments. got=1, want=2",
+		},
+		{
+			`let f = fn(x) { x; }; f(1, 2);`,
+			"wrong number of arguments. got=2, want=1",
+		},
+		{
+			`[1] == [1];`,
+			"cannot compare ARRAY values",
+		},
+		{
+			`{"a": 1} != {"a": 1};`,
+			"cannot compare HASH values",
+		},
+		{
+			`let f = fn(x) { f(x + 1); }; f(0);`,
+			"maximum recursion depth exceeded",
 		},
 	}
 
@@ -399,6 +441,7 @@ func TestBuiltinFunctions(t *testing.T) {
 		{`len("")`, 0},
 		{`len("four")`, 4},
 		{`len("hello world")`, 11},
+		{`len("héllo")`, 5},
 		{`len(1)`, "argument to `len` not supported, got INTEGER"},
 		{`len("one", "two")`, "wrong number of arguments. got=2, want=1"},
 		{`len([1, 2, 3])`, 3},
@@ -450,6 +493,32 @@ func TestBuiltinFunctions(t *testing.T) {
 		case nil:
 			testNullObject(t, evaluated)
 		}
+	}
+}
+
+func TestPutsWritesToOut(t *testing.T) {
+	var out bytes.Buffer
+	old := Out
+	Out = &out
+	defer func() { Out = old }()
+
+	testNullObject(t, testEval(`puts("Hello", "world")`))
+
+	if out.String() != "Hello\nworld\n" {
+		t.Errorf("wrong puts output. got=%q", out.String())
+	}
+}
+
+func TestHashLiteralEvaluationOrder(t *testing.T) {
+	var out bytes.Buffer
+	old := Out
+	Out = &out
+	defer func() { Out = old }()
+
+	testEval(`{"b": puts("b"), "a": puts("a")}`)
+
+	if out.String() != "a\nb\n" {
+		t.Errorf("hash values evaluated out of order. got=%q", out.String())
 	}
 }
 

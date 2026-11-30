@@ -2,9 +2,15 @@ package evaluator
 
 import (
 	"fmt"
+	"io"
+	"os"
+	"unicode/utf8"
 
 	"banana/object"
 )
+
+// Out receives puts output. The interpreter is single-threaded.
+var Out io.Writer = os.Stdout
 
 var builtins = map[string]*object.Builtin{
 	"len": &object.Builtin{
@@ -18,7 +24,7 @@ var builtins = map[string]*object.Builtin{
 			case *object.Array:
 				return &object.Integer{Value: int64(len(arg.Elements))}
 			case *object.String:
-				return &object.Integer{Value: int64(len(arg.Value))}
+				return &object.Integer{Value: int64(utf8.RuneCountInString(arg.Value))}
 			default:
 				return newError("argument to `len` not supported, got %s",
 					args[0].Type())
@@ -116,7 +122,7 @@ var builtins = map[string]*object.Builtin{
 	"puts": &object.Builtin{
 		Fn: func(args ...object.Object) object.Object {
 			for _, arg := range args {
-				fmt.Println(arg.Inspect())
+				fmt.Fprintln(Out, arg.Inspect())
 			}
 
 			return NULL

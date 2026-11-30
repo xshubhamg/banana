@@ -40,6 +40,18 @@ func TestBooleanHashKey(t *testing.T) {
 	}
 }
 
+func TestHashInspectIsSorted(t *testing.T) {
+	hash := &Hash{Pairs: map[HashKey]HashPair{
+		(&String{Value: "b"}).HashKey(): {Key: &String{Value: "b"}, Value: &Integer{Value: 2}},
+		(&String{Value: "a"}).HashKey(): {Key: &String{Value: "a"}, Value: &Integer{Value: 1}},
+	}}
+
+	want := "{a: 1, b: 2}"
+	if hash.Inspect() != want {
+		t.Errorf("wrong inspect. want=%q, got=%q", want, hash.Inspect())
+	}
+}
+
 func TestIntegerHashKey(t *testing.T) {
 	one1 := &Integer{Value: 1}
 	one2 := &Integer{Value: 1}
